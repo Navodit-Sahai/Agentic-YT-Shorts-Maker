@@ -1,0 +1,10 @@
+.env
+output/
+final_video/
+shortenv/
+AI_video.mp4
+# Ignore Python cache
+__pycache__/
+*.pyc
+# Ignore generated videos
+*.mp4
