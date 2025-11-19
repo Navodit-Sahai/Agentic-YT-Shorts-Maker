@@ -71,14 +71,46 @@ def main():
     # ------------------------ Sidebar ------------------------
     with st.sidebar:
         st.header("⚙️ Configuration")
+        
+        # Video Settings
+        st.subheader("📹 Video Settings")
         duration = st.slider("Duration (seconds)", 30, 120, 60, 15)
         num_scenes = st.selectbox("Number of Scenes", [3,4,5,6], index=1)
+        
+        # Image Settings
+        st.subheader("🖼️ Image Settings")
+        aspect_ratio_options = {
+            "16:9 (Landscape)": "16:9",
+            "9:16 (Portrait/Vertical)": "9:16",
+            "1:1 (Square)": "1:1",
+            "4:3 (Standard)": "4:3",
+            "3:4 (Portrait)": "3:4",
+            "21:9 (Ultrawide)": "21:9"
+        }
+        selected_ratio = st.selectbox(
+            "Aspect Ratio",
+            options=list(aspect_ratio_options.keys()),
+            index=0,
+            help="Choose the aspect ratio for generated images"
+        )
+        aspect_ratio = aspect_ratio_options[selected_ratio]
+        
+        # Audio Settings
+        st.subheader("🎤 Audio Settings")
         use_voiceover_enhancer = st.checkbox("✨ Enhance Voiceovers", value=True)
         voice_name = st.selectbox("Voice", ["rachel","drew","clyde","paul","emily","josh"])
+        
+        # Video Assembly Settings
+        st.subheader("🎞️ Video Assembly")
         transition_type = st.selectbox("Transition Effect", ["fade","crossfade","none"], index=0)
         transition_duration = st.slider("Transition Duration (seconds)", 0.0,2.0,0.5,0.1)
-        background_music_path = st.text_input("Background Music Path (optional)", placeholder=r"C:\path\to\music.mp3")
-        background_volume = st.slider("Background Music Volume", 0.0,0.5,0.1,0.05) if background_music_path else 0.1
+        
+        # Background Music
+        st.subheader("🎵 Background Music")
+        background_music_path = st.text_input("Music Path (optional)", placeholder=r"C:\path\to\music.mp3")
+        background_volume = st.slider("Music Volume", 0.0,0.5,0.1,0.05) if background_music_path else 0.1
+        
+        # Output
         output_dir = st.text_input("Output Directory", "output")
 
         if st.button("🗑️ Clear All Progress", use_container_width=True):
@@ -94,6 +126,16 @@ def main():
         st.markdown('<div class="step-container">', unsafe_allow_html=True)
         st.subheader("Step 1️⃣: Enter Video Idea")
         video_idea = st.text_area("What's your video about?", height=100)
+        
+        # Display current settings
+        col1, col2, col3 = st.columns(3)
+        with col1:
+            st.metric("Duration", f"{duration}s")
+        with col2:
+            st.metric("Scenes", num_scenes)
+        with col3:
+            st.metric("Aspect Ratio", aspect_ratio)
+        
         generate_btn = st.button("🚀 Generate Video", type="primary")
         st.markdown('</div>', unsafe_allow_html=True)
 
@@ -137,13 +179,20 @@ def main():
 
                 # Step 6: Generate Images
                 st.subheader("Step 6️⃣: Generating Images")
+                st.info(f"📐 Using aspect ratio: {aspect_ratio}")
                 image_paths = []
                 image_gen = ImageGenerator()
                 for i, scene in enumerate(script['scenes']):
                     img_path = project_dir/f"image_{i+1:03d}.png"
-                    image_paths.append(image_gen.generate_image(scene['visual'], str(img_path),"16:9"))
+                    image_paths.append(
+                        image_gen.generate_image(
+                            prompt=scene['visual'],
+                            output_path=str(img_path),
+                            aspect_ratio=aspect_ratio  # Use user-selected aspect ratio
+                        )
+                    )
                 st.session_state.image_paths = image_paths
-                st.success(f"✅ {len(image_paths)} images generated")
+                st.success(f"✅ {len(image_paths)} images generated with {aspect_ratio} aspect ratio")
 
                 # Step 7: Generate Audio
                 st.subheader("Step 7️⃣: Generating Audio")
